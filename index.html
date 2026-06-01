@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>楓之財策 - 高中生 ETF 期末專題研究</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: 融入日系動漫質感的字體 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700;900&family=Zen+Maru+Gothic:wght@400;700;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome 5 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Noto Sans TC', 'sans-serif'],
+                        anime: ['Zen Maru Gothic', 'Noto Sans TC', 'sans-serif'],
+                    },
+                    colors: {
+                        maple: {
+                            50: '#fff5f0',
+                            100: '#ffe8dc',
+                            200: '#ffd0bc',
+                            300: '#ffaa8d',
+                            400: '#ff7c5c',
+                            500: '#ff5233',
+                            600: '#e6351d',
+                            700: '#bf2213',
+                            800: '#991b12',
+                            900: '#7d1913',
+                        },
+                        autumn: {
+                            gold: '#d97706',
+                            amber: '#f59e0b',
+                            sand: '#fef3c7',
+                            dark: '#1c0d02',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #1c0d02; /* 深色秋葉底色 */
+            overflow-x: hidden;
+        }
+        
+        /* 滾動條樣式 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #2d1607;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #b91c1c;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ea580c;
+        }
+
+        /* 玻璃擬態 (Glassmorphism) */
+        .glass-card {
+            background: rgba(45, 22, 7, 0.45);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(251, 146, 60, 0.2);
+        }
+
+        /* 動漫風發光邊框 */
+        .anime-border {
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.3);
+            border: 2px solid rgba(239, 68, 68, 0.6);
+        }
+
+        /* 楓葉漂落 Canvas 層 */
+        #maple-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* 日系浮世繪/動漫雲彩漸層 */
+        .anime-gradient {
+            background: linear-gradient(135deg, #4c0519 0%, #1c0d02 50%, #450a0a 100%);
+        }
+
+        /* 可愛對話框箭頭 */
+        .bubble-arrow::after {
+            content: '';
+            position: absolute;
+            left: -12px;
+            top: 24px;
+            border-width: 6px 12px 6px 0;
+            border-color: transparent rgba(45, 22, 7, 0.85) transparent transparent;
+            display: block;
+            width: 0;
+        }
+    </style>
+</head>
+<body class="text-stone-100 anime-gradient min-h-screen relative">
+
+    <!-- 楓葉飄落 Canvas -->
+    <canvas id="maple-canvas"></canvas>
+
+    <!-- 頂部導航列 -->
+    <nav class="sticky top-0 z-40 glass-card px-6 py-4 border-b border-maple-800/40">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <span class="text-2xl text-maple-400"><i class="fa-solid fa-leaf animate-bounce"></i></span>
+                <span class="font-anime font-black text-xl tracking-wider text-maple-200">楓之財策 <span class="text-xs bg-maple-600 text-white px-2 py-0.5 rounded-full">期末專題</span></span>
+            </div>
+            <div class="hidden md:flex space-x-8 text-stone-300 font-medium text-sm">
+                <a href="#about-etf" class="hover:text-maple-400 transition-colors duration-200">什麼是ETF</a>
+                <a href="#advantages" class="hover:text-maple-400 transition-colors duration-200">核心優勢</a>
+                <a href="#taiwan-etf" class="hover:text-maple-400 transition-colors duration-200">台灣主流ETF</a>
+                <a href="#project-info" class="hover:text-maple-400 transition-colors duration-200">專案技術說明</a>
+            </div>
+            <div>
+                <button onclick="openSimulator()" class="bg-gradient-to-r from-maple-600 to-amber-600 hover:from-maple-500 hover:to-amber-500 text-white font-anime font-bold px-4 py-2 rounded-full text-xs shadow-lg shadow-maple-900/50 border border-maple-400/30 transition-all transform hover:scale-105">
+                    <i class="fa-solid fa-circle-play mr-1"></i> 啟動專案模擬器
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主頁面英雄區 (Hero Section) -->
+    <header class="relative overflow-hidden py-20 md:py-32 px-6">
+        <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-20">
+            <!-- 左側標題與簡介 -->
+            <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+                <div class="inline-flex items-center space-x-2 bg-maple-900/60 border border-maple-500/30 px-3 py-1.5 rounded-full text-xs text-maple-300">
+                    <span class="bg-amber-500 text-black text-[10px] font-bold px-2 py-0.5 rounded-full">HOT</span>
+                    <span>國立高中 115學年度 商管群多元選修期末成果</span>
+                </div>
+                <h1 class="font-anime text-4xl md:text-6xl font-black tracking-tight leading-tight">
+                    用一片楓葉的時間<br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-maple-400 via-amber-400 to-yellow-300">
+                        掌握 ETF 財富密碼
+                    </span>
+                </h1>
+                <p class="text-stone-300 text-base md:text-lg leading-relaxed max-w-xl mx-auto lg:mx-0">
+                    專為高中生打造的理財啟蒙專案。我們將看似複雜的金融商品「ETF」化繁為簡，結合動漫美學與科技動態，帶領你一步步建立屬於自己的被動收入觀念！
+                </p>
+                <div class="flex flex-col sm:flex-row justify-center lg:justify-start gap-4 pt-4">
+                    <button onclick="openSimulator()" class="group relative bg-gradient-to-r from-maple-600 via-red-600 to-amber-600 hover:from-maple-500 hover:to-amber-500 text-white font-anime font-black text-lg px-8 py-4 rounded-xl shadow-xl shadow-maple-900/60 border-2 border-maple-300/40 transition-all duration-300 transform hover:-translate-y-1">
+                        <span class="flex items-center justify-center">
+                            <i class="fa-solid fa-terminal mr-2 text-yellow-300 group-hover:animate-ping absolute left-4"></i>
+                            <span class="pl-6">執行專案模擬程式 (EXE)</span>
+                        </span>
+                    </button>
+                    <a href="#about-etf" class="bg-stone-800/80 hover:bg-stone-800 text-stone-200 border border-stone-700 font-medium px-8 py-4 rounded-xl transition-all text-center flex items-center justify-center">
+                        探索學術報告 <i class="fa-solid fa-arrow-down ml-2 text-maple-400"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- 右側動漫引導角色 (SVG + CSS 拼貼) -->
+            <div class="lg:col-span-5 flex justify-center relative">
+                <!-- 裝飾光圈 -->
+                <div class="absolute w-72 h-72 bg-gradient-to-tr from-maple-600 to-amber-500 rounded-full filter blur-3xl opacity-20 animate-pulse"></div>
+                
+                <!-- 卡片：引導角色對話 -->
+                <div class="relative z-10 w-full max-w-sm glass-card p-6 rounded-2xl anime-border">
+                    <div class="flex items-start space-x-4">
+                        <!-- 虛擬動漫角色頭像 (SVG) -->
+                        <div class="w-16 h-16 rounded-full bg-gradient-to-br from-maple-400 to-amber-600 flex-shrink-0 flex items-center justify-center overflow-hidden border-2 border-amber-300">
+                            <!-- 簡化動漫風頭像 SVG -->
+                            <svg class="w-12 h-12 text-stone-100" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="32" cy="25" r="14" fill="#fed7aa"/>
+                                <path d="M12 52C12 43.1634 19.1634 36 28 36H36C44.8366 36 52 43.1634 52 52V56H12V52Z" fill="#ff7c5c"/>
+                                <path d="M22 18C18 20 16 25 18 29C20 33 25 35 29 33C33 31 35 25 32 20C29 15 26 16 22 18Z" fill="#78350f"/>
+                                <path d="M42 18C46 20 48 25 46 29C44 33 39 35 35 33C31 31 29 25 32 20C35 15 38 16 42 18Z" fill="#78350f"/>
+                                <circle cx="27" cy="25" r="2" fill="#1c0d02"/>
+                                <circle cx="37" cy="25" r="2" fill="#1c0d02"/>
+                                <path d="M30 29C31 30.5 33 30.5 34 29" stroke="#1c0d02" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <div class="space-y-1">
+                            <span class="bg-amber-600/50 text-amber-200 text-[10px] font-bold px-2 py-0.5 rounded">專案導師</span>
+                            <h3 class="font-anime font-bold text-stone-100">楓醬 (Maple-chan)</h3>
+                            <p class="text-xs text-stone-400">「歡迎來到本專案！點擊左下角按鈕，就能開啟我為大家開發的模擬軟體喔！」</p>
+                        </div>
+                    </div>
+                    <!-- 快訊板 -->
+                    <div class="mt-4 pt-4 border-t border-stone-700/60 text-xs space-y-2 text-stone-300">
+                        <div class="flex justify-between">
+                            <span><i class="fa-solid fa-graduation-cap mr-1 text-amber-400"></i> 研究主題</span>
+                            <span class="font-bold text-stone-100">探討高中生以 ETF 進行小額儲蓄的可行性</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span><i class="fa-solid fa-code mr-1 text-amber-400"></i> 開發技術</span>
+                            <span class="font-bold text-stone-100">HTML5 / CSS3 / Vanilla JS</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span><i class="fa-solid fa-clock mr-1 text-amber-400"></i> 專案進度</span>
+                            <span class="text-green-400 font-bold"><i class="fa-solid fa-circle-check"></i> 已結案</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 知識板塊：什麼是 ETF？ -->
+    <main class="max-w-6xl mx-auto px-6 py-12 space-y-24 relative z-20">
+        
+        <!-- 區塊一：ETF 的世界 -->
+        <section id="about-etf" class="scroll-mt-24">
+            <div class="text-center max-w-2xl mx-auto mb-16">
+                <span class="text-maple-400 font-bold tracking-widest text-sm uppercase">Part 01 • 學術介紹</span>
+                <h2 class="font-anime text-3xl md:text-4xl font-black mt-2 text-stone-100">什麼是 ETF (指數型證券投資信託基金)？</h2>
+                <div class="w-16 h-1 bg-gradient-to-r from-maple-500 to-amber-500 mx-auto mt-4 rounded-full"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                <!-- 圖解說明 -->
+                <div class="glass-card p-8 rounded-2xl border-l-4 border-maple-500 space-y-6">
+                    <h3 class="font-anime text-xl font-bold text-maple-200 flex items-center">
+                        <span class="w-8 h-8 rounded-full bg-maple-950 flex items-center justify-center text-maple-400 mr-2 text-sm">🍱</span>
+                        用「便當理論」秒懂 ETF
+                    </h3>
+                    <p class="text-stone-300 leading-relaxed text-sm md:text-base">
+                        想像你去便當店，你想吃排骨、雞腿、紅燒肉還有高麗菜。如果單點每一樣，份量太多也太貴了。
+                    </p>
+                    <p class="text-stone-300 leading-relaxed text-sm md:text-base">
+                        這時候，老闆推出了一個<strong>「超值招牌大便當」</strong>，裡面幫你切了一點排骨、一塊雞腿、一兩片紅燒肉，再搭配各種配菜。你只需要花一個便當的錢，就能一次吃到所有招牌菜！
+                    </p>
+                    <div class="bg-stone-900/60 p-4 rounded-xl border border-stone-800 text-xs text-stone-400 space-y-1">
+                        <p class="text-amber-400 font-bold"><i class="fa-solid fa-lightbulb mr-1"></i> 金融對照：</p>
+                        <p>• 招牌便當 = <strong>ETF</strong></p>
+                        <p>• 各種配菜與主食 = <strong>各大優秀企業的股票（如台積電、聯發科等）</strong></p>
+                        <p>• 便當店老闆 = <strong>基金經理人（幫你定期調整配菜）</strong></p>
+                    </div>
+                </div>
+
+                <!-- 核心優勢三連牌 -->
+                <div class="space-y-4">
+                    <div class="glass-card p-5 rounded-xl flex items-start space-x-4 hover:bg-stone-900/40 transition-colors">
+                        <div class="p-3 rounded-lg bg-maple-900/50 text-maple-400">
+                            <i class="fa-solid fa-basket-shopping text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-stone-100 text-base">分散風險</h4>
+                            <p class="text-xs text-stone-400 mt-1">買入一張 ETF 等於同時投資數十家甚至上百家公司，避免單一公司倒閉導致資金歸零的風險。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-card p-5 rounded-xl flex items-start space-x-4 hover:bg-stone-900/40 transition-colors">
+                        <div class="p-3 rounded-lg bg-amber-900/50 text-amber-400">
+                            <i class="fa-solid fa-money-bill-transfer text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-stone-100 text-base">超低投資門檻</h4>
+                            <p class="text-xs text-stone-400 mt-1">高中生用零用錢就能參與！可以透過「定期定額」購買零股，每個月 1,000 元即可開始你的理財之路。</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-5 rounded-xl flex items-start space-x-4 hover:bg-stone-900/40 transition-colors">
+                        <div class="p-3 rounded-lg bg-orange-900/50 text-orange-400">
+                            <i class="fa-solid fa-magnifying-glass-chart text-xl"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-stone-100 text-base">省時省力，自動汰弱留強</h4>
+                            <p class="text-xs text-stone-400 mt-1">ETF 會依據指數規則，自動剔除營運不佳的公司，納入發展強勁的新星，不需每天死守盤面看盤。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 區塊二：為什麼高中生要提早學？複利的魔力 -->
+        <section id="advantages" class="scroll-mt-24">
+            <div class="glass-card p-8 md:p-12 rounded-3xl anime-border relative overflow-hidden">
+                <!-- 裝飾浮世繪圓弧 -->
+                <div class="absolute -right-16 -bottom-16 w-64 h-64 bg-maple-700/10 rounded-full filter blur-xl"></div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-7 space-y-6">
+                        <span class="bg-maple-600/30 text-maple-300 text-xs px-3 py-1 rounded-full font-bold">高中生的最強武器：時間</span>
+                        <h2 class="font-anime text-2xl md:text-3xl font-black text-stone-100">
+                            愛因斯坦稱之為「世界第八大奇蹟」的複利效應
+                        </h2>
+                        <p class="text-stone-300 text-sm md:text-base leading-relaxed">
+                            理財界有一句名言：<strong>「投資最好的時間是十年前，其次是現在。」</strong><br>
+                            高中生雖然資金不多，但擁有「時間」這個成年人無比羨慕的優勢。透過複利效果（將賺到的利息繼續投入本金產生新利息），小資金在長年累積下，也會滾成大雪球。
+                        </p>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                            <div class="bg-stone-900/60 p-4 rounded-xl border border-stone-800">
+                                <span class="text-xs text-stone-400">假設每月定期定額</span>
+                                <h4 class="text-xl font-bold text-amber-400 mt-1">NT$ 3,000 元</h4>
+                                <p class="text-[10px] text-stone-500 mt-1">（少喝幾杯珍奶與吃大餐就能省下）</p>
+                            </div>
+                            <div class="bg-stone-900/60 p-4 rounded-xl border border-stone-800">
+                                <span class="text-xs text-stone-400">假設年化報酬率 8% (如 0050 歷史表現)</span>
+                                <h4 class="text-xl font-bold text-maple-400 mt-1">30年後滾成約 450 萬元</h4>
+                                <p class="text-[10px] text-stone-500 mt-1">（其中本金僅 108 萬，利息高達 342 萬！）</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-5 flex flex-col justify-center items-center p-6 bg-stone-900/50 rounded-2xl border border-stone-800">
+                        <i class="fa-solid fa-chart-line text-6xl text-maple-500 mb-4 animate-pulse"></i>
+                        <h3 class="font-anime font-bold text-lg text-stone-100 mb-2 text-center">想立刻驗證複利威力嗎？</h3>
+                        <p class="text-xs text-stone-400 text-center mb-6">點擊下方按鈕，開啟模擬程式，自訂你的理財大計！</p>
+                        <button onclick="openSimulator()" class="w-full bg-gradient-to-r from-amber-600 to-maple-600 hover:from-amber-500 hover:to-maple-500 text-white font-anime font-bold py-3 px-6 rounded-xl shadow-lg transition-transform hover:scale-102">
+                            <i class="fa-solid fa-calculator mr-2"></i> 啟動複利計算程式
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 區塊三：台灣主流 ETF 介紹 -->
+        <section id="taiwan-etf" class="scroll-mt-24">
+            <div class="text-center max-w-2xl mx-auto mb-16">
+                <span class="text-maple-400 font-bold tracking-widest text-sm uppercase">Part 02 • 本土市場研究</span>
+                <h2 class="font-anime text-3xl md:text-4xl font-black mt-2 text-stone-100">台灣高中生必認識的兩大 ETF 門派</h2>
+                <div class="w-16 h-1 bg-gradient-to-r from-maple-500 to-amber-500 mx-auto mt-4 rounded-full"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- 市值型門派 (0050) -->
+                <div class="glass-card rounded-2xl overflow-hidden hover:border-maple-500/60 transition-all duration-300">
+                    <div class="bg-gradient-to-r from-maple-900 to-red-950 p-6 border-b border-maple-800/40">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs bg-red-600 text-white font-bold px-3 py-1 rounded-full">市值型代表</span>
+                            <span class="font-bold text-stone-400">元大台灣50</span>
+                        </div>
+                        <h3 class="font-anime text-2xl font-black text-stone-100 mt-2">0050 ETF</h3>
+                    </div>
+                    <div class="p-6 space-y-4">
+                        <p class="text-stone-300 text-sm leading-relaxed">
+                            一次打包台灣市值最大的 50 家上市公司（包括台積電、聯發科、鴻海等護國神山群）。
+                        </p>
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-xs py-1 border-b border-stone-800">
+                                <span class="text-stone-400">核心邏輯</span>
+                                <span class="text-stone-200 font-medium">跟隨國家經濟成長，賺取價差與市值翻倍</span>
+                            </div>
+                            <div class="flex justify-between text-xs py-1 border-b border-stone-800">
+                                <span class="text-stone-400">適合對象</span>
+                                <span class="text-stone-200 font-medium">看好台灣科技業、追求資產極大化的年輕人</span>
+                            </div>
+                            <div class="flex justify-between text-xs py-1 border-b border-stone-800">
+                                <span class="text-stone-400">平均年化報酬率</span>
+                                <span class="text-maple-400 font-bold">約 8% ~ 10% (長期統計)</span>
+                            </div>
+                        </div>
+                        <div class="bg-maple-950/40 p-4 rounded-xl text-xs text-maple-300">
+                            <strong>老師點評：</strong>「市值型 ETF 是最純粹的複利工具，雖然配息可能沒有高股息多，但因為企業盈餘都拿去再投資，長期下來資產總值成長速度最快！」
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 高股息門派 (0056) -->
+                <div class="glass-card rounded-2xl overflow-hidden hover:border-amber-500/60 transition-all duration-300">
+                    <div class="bg-gradient-to-r from-amber-950/80 to-stone-900 p-6 border-b border-amber-800/40">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs bg-amber-600 text-white font-bold px-3 py-1 rounded-full">高股息代表</span>
+                            <span class="font-bold text-stone-400">元大高股息</span>
+                        </div>
+                        <h3 class="font-anime text-2xl font-black text-stone-100 mt-2">0056 ETF</h3>
+                    </div>
+                    <div class="p-6 space-y-4">
+                        <p class="text-stone-300 text-sm leading-relaxed">
+                            挑選預測未來一年現金股息殖利率最高的 50 家公司，主打「穩定領配息」。
+                        </p>
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-xs py-1 border-b border-stone-800">
+                                <span class="text-stone-400">核心邏輯</span>
+                                <span class="text-stone-200 font-medium">定期領取高額現金利息，創造穩定現金流</span>
+                            </div>
+                            <div class="flex justify-between text-xs py-1 border-b border-stone-800">
+                                <span class="text-stone-400">適合對象</span>
+                                <span class="text-stone-200 font-medium">需要固定生活費補貼、不喜歡資產波動太大的投資人</span>
+                            </div>
+                            <div class="flex justify-between text-xs py-1 border-b border-stone-800">
+                                <span class="text-stone-400">平均配息率</span>
+                                <span class="text-amber-400 font-bold">約 5% ~ 7%</span>
+                            </div>
+                        </div>
+                        <div class="bg-amber-950/40 p-4 rounded-xl text-xs text-amber-300">
+                            <strong>老師點評：</strong>「高股息對於想每季、每月領零用錢的人來說非常有感！但要記得：領到的配息一定要再投資，否則複利效果會大打折扣喔！」
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 區塊四：高中生期末專案技術規格 -->
+        <section id="project-info" class="scroll-mt-24">
+            <div class="glass-card p-8 rounded-2xl border border-stone-800">
+                <h3 class="font-anime text-xl font-bold text-stone-100 flex items-center mb-6">
+                    <i class="fa-solid fa-gears text-maple-400 mr-2"></i> 專案背景與技術規格
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-stone-400">
+                    <div class="space-y-2 bg-stone-950/40 p-4 rounded-xl">
+                        <span class="text-stone-200 font-bold block">📄 研究背景</span>
+                        本專案為高中生商業概論與程式設計跨領域結合課程之期末成果，旨在探討「普惠金融（Financial Inclusion）」如何透過數位模擬工具普及於青少年群體。
+                    </div>
+                    <div class="space-y-2 bg-stone-950/40 p-4 rounded-xl">
+                        <span class="text-stone-200 font-bold block">💻 前端框架與效能</span>
+                        利用 HTML5 Canvas 模擬動態粒子系統（楓葉飄落），並結合響應式 CSS 框架 (Tailwind) 提供在行動裝置與網頁端的極佳渲染速度。
+                    </div>
+                    <div class="space-y-2 bg-stone-950/40 p-4 rounded-xl">
+                        <span class="text-stone-200 font-bold block">📊 計算核心</span>
+                        複利模擬程式採用標準複利演算法，結合 SVG 動態圖表，當場計算並渲染累積資產與本金差距，實現無延遲、零伺服器負擔的純瀏覽器運算。
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="border-t border-stone-900 bg-stone-950/80 py-8 px-6 relative z-20 text-center text-xs text-stone-500">
+        <p class="mb-2">© 115學年度 高中商管群與資工跨領域期末成果專題發表</p>
+        <p>主題：楓之財策 - ETF 投資理財分析與模擬器開發 | 指導老師：張楓華 | 參展組員：林楓哲、陳秋紅</p>
+    </footer>
+
+    <!-- ============================================ -->
+    <!-- 專案核心執行檔：複利模擬程式彈出視窗 (Modal) -->
+    <!-- ============================================ -->
+    <div id="simulator-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md hidden">
+        <!-- 模擬器視窗本體 (日系動漫OS視窗風格) -->
+        <div class="w-full max-w-4xl glass-card rounded-2xl border-2 border-maple-500/80 shadow-2xl shadow-maple-950/80 overflow-hidden transform scale-95 opacity-0 transition-all duration-300" id="simulator-content">
+            
+            <!-- 視窗標題列 -->
+            <div class="bg-gradient-to-r from-maple-900 to-amber-900 px-6 py-3 flex justify-between items-center border-b border-maple-500/40">
+                <div class="flex items-center space-x-2">
+                    <span class="text-yellow-400 text-sm"><i class="fa-solid fa-terminal animate-pulse"></i></span>
+                    <span class="font-anime font-bold text-sm tracking-wider text-stone-100">MapleETF_Simulator_v1.0.exe (執行中)</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <!-- 模擬系統視窗按鈕 -->
+                    <span class="w-3 h-3 rounded-full bg-yellow-500/80 inline-block"></span>
+                    <button onclick="closeSimulator()" class="w-5 h-5 rounded-full bg-red-600/80 text-white text-[10px] flex items-center justify-center hover:bg-red-500">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 視窗內容區 -->
+            <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 max-h-[85vh] overflow-y-auto">
+                
+                <!-- 左側控制面板 -->
+                <div class="lg:col-span-5 space-y-5">
+                    <h3 class="font-anime text-lg font-bold text-amber-300 border-b border-stone-800 pb-2"><i class="fa-solid fa-sliders mr-2"></i> 參數控制面板</h3>
+                    
+                    <!-- 推薦預設配置 -->
+                    <div class="space-y-1">
+                        <label class="text-xs text-stone-400 block">快速載入預設 ETF 套件：</label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="loadTemplate('0050')" class="bg-maple-950/80 hover:bg-maple-900 text-maple-200 border border-maple-800 text-[10.5px] py-1.5 px-2 rounded-lg transition-colors font-semibold">
+                                🍁 0050 市值型 (8%)
+                            </button>
+                            <button onclick="loadTemplate('0056')" class="bg-amber-950/80 hover:bg-amber-900 text-amber-200 border border-amber-800 text-[10.5px] py-1.5 px-2 rounded-lg transition-colors font-semibold">
+                                💰 0056 高股息 (6%)
+                            </button>
+                            <button onclick="loadTemplate('custom')" class="bg-stone-900 hover:bg-stone-800 text-stone-300 border border-stone-700 text-[10.5px] py-1.5 px-2 rounded-lg transition-colors font-semibold">
+                                ⚙️ 自訂參數
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 每月投資金額 -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs text-stone-300">
+                            <span>每月定期定額本金：</span>
+                            <span class="text-amber-400 font-bold" id="monthly-val-label">NT$ 3,000 元</span>
+                        </div>
+                        <input type="range" id="monthly-input" min="1000" max="30000" step="1000" value="3000" oninput="updateCalculation()" class="w-full accent-maple-500 bg-stone-900 h-2 rounded-lg cursor-pointer">
+                        <div class="flex justify-between text-[10px] text-stone-500">
+                            <span>1,000 元</span>
+                            <span>30,000 元</span>
+                        </div>
+                    </div>
+
+                    <!-- 預期年化報酬率 -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs text-stone-300">
+                            <span>預期年化報酬率 (ROI)：</span>
+                            <span class="text-maple-400 font-bold" id="roi-val-label">8 %</span>
+                        </div>
+                        <input type="range" id="roi-input" min="1" max="20" step="0.5" value="8" oninput="updateCalculation()" class="w-full accent-maple-500 bg-stone-900 h-2 rounded-lg cursor-pointer">
+                        <div class="flex justify-between text-[10px] text-stone-500">
+                            <span>1 % (定存級)</span>
+                            <span>20 % (股神級)</span>
+                        </div>
+                    </div>
+
+                    <!-- 投資年限 -->
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs text-stone-300">
+                            <span>投資與累積年限：</span>
+                            <span class="text-yellow-400 font-bold" id="years-val-label">20 年</span>
+                        </div>
+                        <input type="range" id="years-input" min="5" max="40" step="1" value="20" oninput="updateCalculation()" class="w-full accent-maple-500 bg-stone-900 h-2 rounded-lg cursor-pointer">
+                        <div class="flex justify-between text-[10px] text-stone-500">
+                            <span>5 年</span>
+                            <span>40 年</span>
+                        </div>
+                    </div>
+
+                    <!-- 是否股息再投入 -->
+                    <div class="bg-stone-950/80 p-3.5 rounded-xl border border-stone-800 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-stone-300">股息（配息）自動再投入：</span>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="dividend-reinvest" checked onchange="updateCalculation()" class="sr-only peer">
+                                <div class="w-9 h-5 bg-stone-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-stone-300 after:border-stone-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-maple-600"></div>
+                            </label>
+                        </div>
+                        <p class="text-[10px] text-stone-500 leading-normal" id="dividend-note">
+                            * 開啟再投入：領到的配息直接自動買入原 ETF，讓本金擴大，享受完整的複利效應。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 右側輸出報表 & 趨勢圖 -->
+                <div class="lg:col-span-7 flex flex-col justify-between space-y-6">
+                    <div>
+                        <h3 class="font-anime text-lg font-bold text-amber-300 border-b border-stone-800 pb-2"><i class="fa-solid fa-square-poll-vertical mr-2"></i> 模擬運算結果</h3>
+                        
+                        <!-- 數據看板 -->
+                        <div class="grid grid-cols-2 gap-4 mt-4">
+                            <div class="bg-stone-950/80 p-4 rounded-xl border border-stone-800/80 text-center">
+                                <span class="text-[11px] text-stone-500 block">累積投入總本金</span>
+                                <span class="text-lg md:text-xl font-bold text-stone-200" id="total-principal-label">NT$ 720,000</span>
+                            </div>
+                            <div class="bg-maple-950/30 p-4 rounded-xl border border-maple-900/50 text-center">
+                                <span class="text-[11px] text-maple-400 block">複利預估總資產 (本利和)</span>
+                                <span class="text-xl md:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-maple-400 to-amber-400" id="total-wealth-label">NT$ 1,768,000</span>
+                            </div>
+                        </div>
+
+                        <!-- 淨賺利息 (複利威能) -->
+                        <div class="mt-4 bg-stone-900/40 p-3 rounded-lg border border-stone-800 flex justify-between items-center text-xs">
+                            <span class="text-stone-400"><i class="fa-solid fa-gift text-red-500 mr-1"></i> 時間贈與你的利息淨收益：</span>
+                            <span class="font-bold text-green-400" id="interest-gained-label">+ NT$ 1,048,000</span>
+                        </div>
+                    </div>
+
+                    <!-- 輕量型動態 SVG 折線圖 -->
+                    <div class="bg-stone-950/60 p-4 rounded-xl border border-stone-800/60 flex-grow flex flex-col justify-between min-h-[180px]">
+                        <span class="text-[10px] text-stone-500 block mb-2"><i class="fa-solid fa-chart-area mr-1"></i> 資產成長趨勢對比 (橘：總資產 | 灰：本金)</span>
+                        
+                        <!-- SVG 動態圖表容器 -->
+                        <div class="relative w-full h-32 flex items-end" id="svg-container">
+                            <svg id="chart-svg" class="w-full h-full" viewBox="0 0 400 120" preserveAspectRatio="none">
+                                <!-- 動態路徑會由 JS 寫入 -->
+                                <path id="principal-path" d="" fill="none" stroke="#52525b" stroke-width="2" stroke-dasharray="2,2"/>
+                                <path id="wealth-path" d="" fill="none" stroke="#ea580c" stroke-width="3"/>
+                            </svg>
+                        </div>
+                        
+                        <div class="flex justify-between text-[10px] text-stone-500 mt-1">
+                            <span>第 0 年</span>
+                            <span id="mid-year-label">第 10 年</span>
+                            <span id="max-year-label">第 20 年</span>
+                        </div>
+                    </div>
+
+                    <!-- 警語 -->
+                    <p class="text-[9.5px] text-stone-500 leading-tight">
+                        * 免責聲明：本計算程式為教育研究專題成果，採年化複利公式。歷史績效不代表未來收益保證，實際投資請審慎評估風險。
+                    </p>
+                </div>
+            </div>
+
+            <!-- 底部動作按鈕 -->
+            <div class="bg-stone-950 px-6 py-4 flex justify-between items-center border-t border-stone-900">
+                <span class="text-[11px] text-stone-500">
+                    <i class="fa-solid fa-user-graduate mr-1"></i> 高中生商業概論實踐組 榮譽出品
+                </span>
+                <button onclick="closeSimulator()" class="bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-semibold px-5 py-2 rounded-lg transition-colors">
+                    關閉模擬器
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================ -->
+    <!-- 網頁互動 JS 指令 -->
+    <!-- ============================================ -->
+    <script>
+        // --- 1. Canvas 飄落楓葉動畫 ---
+        const canvas = document.getElementById('maple-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        });
+
+        // 楓葉粒子類別
+        class MapleLeaf {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * -height - 20;
+                this.size = Math.random() * 12 + 8; // 楓葉大小
+                this.speedX = Math.random() * 1.5 - 0.5; // 水平飄移速度
+                this.speedY = Math.random() * 1.5 + 1;   // 下落速度
+                this.rotation = Math.random() * 360;    // 旋轉角度
+                this.spinSpeed = Math.random() * 2 - 1; // 旋轉速度
+                // 隨機楓葉色調 (紅、深紅、橙、黃)
+                const colors = [
+                    'rgba(185, 28, 28, 0.75)', // crimson
+                    'rgba(234, 88, 12, 0.75)', // orange
+                    'rgba(217, 119, 6, 0.75)', // amber
+                    'rgba(153, 27, 27, 0.65)'  // dark red
+                ];
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.rotation += this.spinSpeed;
+
+                // 若飄出螢幕則重置
+                if (this.y > height + 20 || this.x < -20 || this.x > width + 20) {
+                    this.reset();
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation * Math.PI / 180);
+                ctx.fillStyle = this.color;
+                
+                // 繪製簡單的擬真楓葉形狀 (5角葉子)
+                ctx.beginPath();
+                ctx.moveTo(0, -this.size);
+                // 頂角與左右葉片
+                ctx.lineTo(this.size * 0.3, -this.size * 0.3);
+                ctx.lineTo(this.size, -this.size * 0.4);
+                ctx.lineTo(this.size * 0.4, 0);
+                ctx.lineTo(this.size * 0.8, this.size * 0.5);
+                ctx.lineTo(0, this.size * 0.2); // 葉柄底
+                ctx.lineTo(-this.size * 0.8, this.size * 0.5);
+                ctx.lineTo(-this.size * 0.4, 0);
+                ctx.lineTo(-this.size, -this.size * 0.4);
+                ctx.lineTo(-this.size * 0.3, -this.size * 0.3);
+                ctx.closePath();
+                ctx.fill();
+                
+                // 繪製小葉柄
+                ctx.beginPath();
+                ctx.strokeStyle = this.color;
+                ctx.lineWidth = 1.5;
+                ctx.moveTo(0, this.size * 0.2);
+                ctx.lineTo(0, this.size * 0.7);
+                ctx.stroke();
+                
+                ctx.restore();
+            }
+        }
+
+        // 初始化葉子陣列
+        const leaves = [];
+        const leafCount = 28; // 適量的粒子數量，保持高畫質且不影響效能
+        for (let i = 0; i < leafCount; i++) {
+            leaves.push(new MapleLeaf());
+        }
+
+        // 動畫循環
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            leaves.forEach(leaf => {
+                leaf.update();
+                leaf.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = function() {
+            animate();
+            // 初始化計算一次
+            updateCalculation();
+        };
+
+
+        // --- 2. 專案執行檔模擬器控制 JS ---
+
+        function openSimulator() {
+            const modal = document.getElementById('simulator-modal');
+            const content = document.getElementById('simulator-content');
+            modal.classList.remove('hidden');
+            // 動畫流暢彈出
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+            updateCalculation();
+        }
+
+        function closeSimulator() {
+            const modal = document.getElementById('simulator-modal');
+            const content = document.getElementById('simulator-content');
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        // 載入預設 ETF 範本
+        function loadTemplate(type) {
+            const monthlyInput = document.getElementById('monthly-input');
+            const roiInput = document.getElementById('roi-input');
+            const reinvestCheckbox = document.getElementById('dividend-reinvest');
+
+            if (type === '0050') {
+                monthlyInput.value = 5000;
+                roiInput.value = 8.5;
+                reinvestCheckbox.checked = true;
+            } else if (type === '0056') {
+                monthlyInput.value = 5000;
+                roiInput.value = 6.0;
+                reinvestCheckbox.checked = true;
+            } else {
+                // 自訂
+                monthlyInput.value = 3000;
+                roiInput.value = 5.0;
+                reinvestCheckbox.checked = false;
+            }
+            updateCalculation();
+        }
+
+        // 格式化數字為台幣千分位
+        function formatCurrency(num) {
+            return "NT$ " + Math.round(num).toLocaleString('zh-TW');
+        }
+
+        // 核心複利計算與圖表繪製
+        function updateCalculation() {
+            const monthly = parseFloat(document.getElementById('monthly-input').value);
+            const roiPercent = parseFloat(document.getElementById('roi-input').value);
+            const years = parseInt(document.getElementById('years-input').value);
+            const reinvest = document.getElementById('dividend-reinvest').checked;
+
+            // 顯示當前 Slider 數值
+            document.getElementById('monthly-val-label').innerText = `NT$ ${monthly.toLocaleString('zh-TW')} 元`;
+            document.getElementById('roi-val-label').innerText = `${roiPercent} %`;
+            document.getElementById('years-val-label').innerText = `${years} 年`;
+
+            // 設定圖表年份標籤
+            document.getElementById('mid-year-label').innerText = `第 ${Math.round(years/2)} 年`;
+            document.getElementById('max-year-label').innerText = `第 ${years} 年`;
+
+            // 配息說明微調
+            const divNote = document.getElementById('dividend-note');
+            if (reinvest) {
+                divNote.innerHTML = `* 已開啟再投入：所有獲利/股息自動滾入本金，發揮完整 <strong>${roiPercent}%</strong> 年化複利效果。`;
+            } else {
+                // 若不投入，實際複利效果減半(模擬單利或無複利效果)
+                divNote.innerHTML = `* 已關閉再投入：股息直接提領，不再買回 ETF。複利效能降溫，長期資產累積率將受影響。`;
+            }
+
+            // 計算本金與本利和數據
+            let totalPrincipal = monthly * 12 * years;
+            let totalWealth = 0;
+            
+            let principalData = [];
+            let wealthData = [];
+
+            // 複利演算法 (按月複利計算)
+            // 月利率
+            // 若關閉再投入，以低效率累進
+            const effectiveRoi = reinvest ? roiPercent : roiPercent * 0.4; 
+            const r = (effectiveRoi / 100) / 12; 
+            
+            let currentWealth = 0;
+            let currentPrincipal = 0;
+
+            principalData.push({x: 0, y: 0});
+            wealthData.push({x: 0, y: 0});
+
+            for (let month = 1; month <= years * 12; month++) {
+                currentPrincipal += monthly;
+                
+                if (r > 0) {
+                    // 每月投入本金，加上上個月累積值產生的複利
+                    currentWealth = (currentWealth + monthly) * (1 + r);
+                } else {
+                    currentWealth += monthly;
+                }
+
+                // 每年底記錄一次數據以供畫圖 (或等比例紀錄)
+                if (month % 12 === 0) {
+                    const currentYear = month / 12;
+                    principalData.push({year: currentYear, val: currentPrincipal});
+                    wealthData.push({year: currentYear, val: currentWealth});
+                }
+            }
+
+            totalWealth = currentWealth;
+
+            // 渲染看板數據
+            document.getElementById('total-principal-label').innerText = formatCurrency(totalPrincipal);
+            document.getElementById('total-wealth-label').innerText = formatCurrency(totalWealth);
+            
+            const interestGained = totalWealth - totalPrincipal;
+            const gainedLabel = document.getElementById('interest-gained-label');
+            if (interestGained >= 0) {
+                gainedLabel.innerText = `+ ${formatCurrency(interestGained)}`;
+                gainedLabel.className = "font-bold text-green-400";
+            } else {
+                gainedLabel.innerText = `${formatCurrency(interestGained)}`;
+                gainedLabel.className = "font-bold text-red-400";
+            }
+
+            // --- 動態繪製 SVG 折線圖 ---
+            const maxVal = Math.max(totalWealth, totalPrincipal) * 1.1; // 預留上部空間
+            const svgWidth = 400;
+            const svgHeight = 120;
+
+            // 生成 SVG 點座標字串
+            function generateSVGPoints(data) {
+                return data.map((d, index) => {
+                    const stepX = svgWidth / years;
+                    const x = index * stepX;
+                    // Y軸反轉 (SVG 0 是在最上面)
+                    const y = svgHeight - (d.val / maxVal * svgHeight);
+                    return `${x},${y}`;
+                }).join(' ');
+            }
+
+            const principalPoints = generateSVGPoints(principalData);
+            const wealthPoints = generateSVGPoints(wealthData);
+
+            // 寫入 SVG Path 的 d 屬性
+            document.getElementById('principal-path').setAttribute('d', `M ${principalPoints}`);
+            document.getElementById('wealth-path').setAttribute('d', `M ${wealthPoints}`);
+        }
+    </script>
+</body>
+</html>
